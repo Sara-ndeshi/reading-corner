@@ -1,0 +1,8 @@
+[
+  { "name": "Adventure", "subject": "adventure" },
+  { "name": "Fantasy", "subject": "fantasy" },
+  { "name": "Mystery", "subject": "mystery" },
+  { "name": "Science", "subject": "science" },
+  { "name": "History", "subject": "history" },
+  { "name": "Biographies", "subject": "biography" }
+]

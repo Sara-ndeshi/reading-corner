@@ -2,12 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>reading-corner</title>
+    <meta
+      name="description"
+      content="Discover books, learn about them and keep a reading list."
+    />
+    <title>Reading Corner</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/css/styles.css" />
+    <script type="module" src="/src/js/main.js"></script>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <header class="site-header">
+      <a class="logo" href="/index.html">Reading Corner</a>
+      <nav aria-label="Main">
+        <a href="/index.html">Home</a>
+        <a href="#categories">Browse Categories</a>
+        <a href="/my-reading-corner.html">My Reading Corner</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Find your next favourite book</h1>
+        <form id="search-form" role="search">
+          <label for="search-input" class="visually-hidden"
+            >Search by title, author or subject</label
+          >
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search by title, author or subject"
+            required
+          />
+          <button type="submit">Search</button>
+        </form>
+      </section>
+
+      <section id="categories" aria-labelledby="categories-heading">
+        <h2 id="categories-heading">Browse categories</h2>
+        <div id="category-list" class="category-list"></div>
+      </section>
+
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading">Featured books</h2>
+        <p id="status" role="status"></p>
+        <ul id="book-list" class="book-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">Reading Corner &copy; 2026</footer>
   </body>
 </html>
