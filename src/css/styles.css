@@ -134,3 +134,42 @@ button {
 .empty {
   font-style: italic;
 }
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--navy);
+}
+
+.book-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.details-cover img {
+  width: 100%;
+  max-width: 250px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.details-info {
+  flex: 1;
+  min-width: 260px;
+}
+
+.description {
+  line-height: 1.6;
+}
+
+.facts {
+  padding-left: 1.2rem;
+}
+
+.details-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
