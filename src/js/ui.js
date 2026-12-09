@@ -1,30 +1,50 @@
 import { coverUrl } from "./api.js";
+import { findBook } from "./storage.js";
 
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+export function escapeHtml(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 export function showStatus(message) {
   document.querySelector("#status").textContent = message;
 }
 
+export function bookDetailsUrl(book) {
+  const params = new URLSearchParams({
+    id: book.id,
+    title: book.title,
+    author: book.author,
+    cover: book.coverId ?? "",
+    year: book.year ?? "",
+    isbn: book.isbn ?? "",
+  });
+  return `/book.html?${params.toString()}`;
+}
+
 export function bookCardTemplate(book) {
   const title = escapeHtml(book.title);
-  const author = escapeHtml(
-    book.author_name ? book.author_name[0] : "Unknown author",
-  );
-  const year = book.first_publish_year ?? "";
-  const image = book.cover_i
-    ? `<img src="${coverUrl(book.cover_i)}" alt="Cover of ${title}" loading="lazy" />`
+  const author = escapeHtml(book.author);
+  const saved = findBook(book.id, book.source);
+  const isFavourite = saved?.favourite === true;
+  const inList = Boolean(saved?.status);
+  const image = book.coverId
+    ? `<img src="${coverUrl(book.coverId)}" alt="Cover of ${title}" loading="lazy" />`
     : '<div class="no-cover">No cover available</div>';
 
-  return `<li class="book-card" data-book-id="${book.key}" data-source="openlibrary">
-    ${image}
-    <h3>${title}</h3>
+  return `<li class="book-card" data-book-id="${escapeHtml(book.id)}">
+    <a class="book-link" href="${escapeHtml(bookDetailsUrl(book))}">
+      ${image}
+      <h3>${title}</h3>
+    </a>
     <p>${author}</p>
-    <p class="year">${year}</p>
+    <p class="year">${escapeHtml(book.year)}</p>
+    <button type="button" class="favourite-btn" aria-pressed="${isFavourite}" aria-label="Favourite ${title}">${isFavourite ? "♥" : "♡"}</button>
+    <button type="button" class="add-btn">${inList ? "In My Reading Corner" : "Add to My Reading Corner"}</button>
   </li>`;
 }
 
@@ -36,7 +56,7 @@ export function renderCategories(categories, container) {
   container.innerHTML = categories
     .map(
       (c) =>
-        `<button type="button" data-subject="${c.subject}">${c.name}</button>`,
+        `<button type="button" data-subject="${escapeHtml(c.subject)}">${escapeHtml(c.name)}</button>`,
     )
     .join("");
 }

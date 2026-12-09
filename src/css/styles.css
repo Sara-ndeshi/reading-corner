@@ -94,3 +94,43 @@ button {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+.favourite-btn {
+  background: transparent;
+  color: var(--navy);
+  font-size: 1.4rem;
+  padding: 0.2rem 0.5rem;
+}
+
+.add-btn {
+  margin-top: 0.5rem;
+}
+
+.book-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.saved-list {
+  list-style: none;
+  padding: 0;
+}
+
+.saved-book {
+  display: flex;
+  gap: 1rem;
+  background: white;
+  border: 1px solid var(--sand);
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.saved-book img {
+  width: 70px;
+  height: auto;
+  align-self: flex-start;
+}
+.empty {
+  font-style: italic;
+}
