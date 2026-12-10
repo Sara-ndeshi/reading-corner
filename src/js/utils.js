@@ -13,7 +13,7 @@ export function renderWithTemplate(template, parentElement, data, callback) {
   }
 }
 
-// callback: marks the link for the page the learner is on
+// marks the link for the page the learner is on
 function markCurrentPage() {
   const current =
     window.location.pathname === '/' ? '/index.html' : window.location.pathname;
@@ -25,6 +25,22 @@ function markCurrentPage() {
   });
 }
 
+// opens and closes the menu on small screens
+function setupMenu() {
+  const toggle = document.querySelector('#main-header .menu-toggle');
+  const nav = document.querySelector('#main-nav');
+  if (!toggle || !nav) return;
+  toggle.addEventListener('click', () => {
+    const isOpen = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  });
+}
+
+function initHeader() {
+  markCurrentPage();
+  setupMenu();
+}
+
 export async function loadHeaderFooter() {
   const headerElement = document.querySelector('#main-header');
   const footerElement = document.querySelector('#main-footer');
@@ -34,9 +50,10 @@ export async function loadHeaderFooter() {
       loadTemplate('/partials/header.html'),
       loadTemplate('/partials/footer.html'),
     ]);
-    renderWithTemplate(headerTemplate, headerElement, null, markCurrentPage);
+    renderWithTemplate(headerTemplate, headerElement, null, initHeader);
     renderWithTemplate(footerTemplate, footerElement);
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error(error);
   }
 }

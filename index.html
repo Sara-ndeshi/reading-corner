@@ -9,18 +9,19 @@
     />
     <title>Reading Corner</title>
     <link rel="icon" href="/favicon.svg" />
-    <link rel="stylesheet" href="/src/css/styles.css" />
-    <script type="module" src="/src/js/main.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap"
-       rel="stylesheet"
+      rel="stylesheet"
     />
+    <link rel="stylesheet" href="/src/css/styles.css" />
+    <script type="module" src="/src/js/main.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header" id="main-header"></header>
-    <main>
+    <main id="main-content">
       <section class="hero">
         <h1>Find your next favourite book</h1>
         <form id="search-form" role="search">
@@ -46,7 +47,9 @@
         <h2 id="results-heading">Featured books</h2>
         <p id="status" role="status"></p>
         <ul id="book-list" class="book-list"></ul>
-        <button type="button" id="view-more" class="view-more" hidden>View more</button>
+        <button type="button" id="view-more" class="view-more" hidden>
+          View more
+        </button>
       </section>
       <section class="surprise" aria-labelledby="surprise-heading">
         <h2 id="surprise-heading">Surprise me</h2>

@@ -17,7 +17,11 @@ export function normalizeDoc(doc) {
   };
 }
 
-export async function searchBooks(query, limit = 12, { signal, page = 1 } = {}) {
+export async function searchBooks(
+  query,
+  limit = 12,
+  { signal, page = 1 } = {},
+) {
   const trimmed = query?.trim();
   if (!trimmed) return [];
 

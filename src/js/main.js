@@ -76,7 +76,10 @@ async function loadCategories() {
 categoryList.addEventListener('click', (event) => {
   const button = event.target.closest('button');
   if (button) {
-    loadBooks(`subject:${button.dataset.subject}`, `${button.textContent} books`);
+    loadBooks(
+      `subject:${button.dataset.subject}`,
+      `${button.textContent} books`,
+    );
   }
 });
 
