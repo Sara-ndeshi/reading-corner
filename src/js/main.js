@@ -1,5 +1,10 @@
 import { searchBooks } from "./api.js";
-import { renderBooks, renderCategories, showStatus } from "./ui.js";
+import {
+  renderBooks,
+  renderCategories,
+  showStatus,
+  bookDetailsUrl,
+} from "./ui.js";
 import { toggleFavourite, addToReadingList } from "./reading-list.js";
 
 const bookList = document.querySelector("#book-list");
@@ -70,6 +75,16 @@ bookList.addEventListener("click", (event) => {
     addToReadingList(book);
     addButton.textContent = "In My Reading Corner";
   }
+});
+
+document.querySelector("#surprise-btn").addEventListener("click", () => {
+  if (currentBooks.length === 0) {
+    showStatus("Load some books first, then try Surprise Me.");
+    return;
+  }
+  const randomBook =
+    currentBooks[Math.floor(Math.random() * currentBooks.length)];
+  window.location.href = bookDetailsUrl(randomBook);
 });
 
 loadBooks("subject:children", "Featured books");

@@ -1,5 +1,6 @@
 const OPEN_LIBRARY = "https://openlibrary.org";
 const GOOGLE_BOOKS = "https://www.googleapis.com/books/v1/volumes";
+const googleKey = import.meta.env.VITE_GOOGLE_BOOKS_KEY;
 
 export function normalizeDoc(doc) {
   return {
@@ -38,7 +39,8 @@ export function coverUrl(coverId, size = "M") {
 }
 
 async function googleSearch(query, { signal } = {}) {
-  const url = `${GOOGLE_BOOKS}?q=${encodeURIComponent(query)}&maxResults=5&maxAllowedMaturityRating=not-mature`;
+  const keyPart = googleKey ? `&key=${encodeURIComponent(googleKey)}` : "";
+  const url = `${GOOGLE_BOOKS}?q=${encodeURIComponent(query)}&maxResults=5&maxAllowedMaturityRating=not-mature${keyPart}`;
   const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new Error(`Google Books request failed: ${response.status}`);
@@ -89,7 +91,7 @@ export async function getGoogleBookDetails(book, { signal } = {}) {
         return cached.details;
       }
     }
-  } catch {
+  } catch (error) {
     // Ignore damaged cache entries or storage access errors and re-fetch
   }
 
@@ -99,7 +101,7 @@ export async function getGoogleBookDetails(book, { signal } = {}) {
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.setItem(cacheKey, JSON.stringify({ details }));
     }
-  } catch {
+  } catch (error) {
     // Ignore storage quota or private-mode write errors
   }
 
