@@ -1,28 +1,28 @@
-const OPEN_LIBRARY = "https://openlibrary.org";
-const GOOGLE_BOOKS = "https://www.googleapis.com/books/v1/volumes";
+const OPEN_LIBRARY = 'https://openlibrary.org';
+const GOOGLE_BOOKS = 'https://www.googleapis.com/books/v1/volumes';
 const googleKey = import.meta.env.VITE_GOOGLE_BOOKS_KEY;
 
 export function normalizeDoc(doc) {
   return {
     id: doc.key,
-    source: "openlibrary",
-    title: doc.title ?? "Untitled",
+    source: 'openlibrary',
+    title: doc.title ?? 'Untitled',
     author:
       Array.isArray(doc.author_name) && doc.author_name.length > 0
         ? doc.author_name[0]
-        : "Unknown author",
+        : 'Unknown author',
     coverId: doc.cover_i ?? null,
-    year: doc.first_publish_year ?? "",
-    isbn: Array.isArray(doc.isbn) && doc.isbn.length > 0 ? doc.isbn[0] : "",
+    year: doc.first_publish_year ?? '',
+    isbn: Array.isArray(doc.isbn) && doc.isbn.length > 0 ? doc.isbn[0] : '',
   };
 }
 
-export async function searchBooks(query, limit = 12, { signal } = {}) {
+export async function searchBooks(query, limit = 12, { signal, page = 1 } = {}) {
   const trimmed = query?.trim();
   if (!trimmed) return [];
 
-  const fields = "key,title,author_name,cover_i,first_publish_year,isbn";
-  const url = `${OPEN_LIBRARY}/search.json?q=${encodeURIComponent(trimmed)}&fields=${encodeURIComponent(fields)}&limit=${limit}`;
+  const fields = 'key,title,author_name,cover_i,first_publish_year,isbn';
+  const url = `${OPEN_LIBRARY}/search.json?q=${encodeURIComponent(trimmed)}&fields=${encodeURIComponent(fields)}&limit=${limit}&page=${page}`;
 
   const response = await fetch(url, { signal });
   if (!response.ok) {
@@ -33,13 +33,13 @@ export async function searchBooks(query, limit = 12, { signal } = {}) {
   return (data.docs ?? []).map(normalizeDoc);
 }
 
-export function coverUrl(coverId, size = "M") {
+export function coverUrl(coverId, size = 'M') {
   if (!coverId) return null;
   return `https://covers.openlibrary.org/b/id/${encodeURIComponent(coverId)}-${size}.jpg`;
 }
 
 async function googleSearch(query, { signal } = {}) {
-  const keyPart = googleKey ? `&key=${encodeURIComponent(googleKey)}` : "";
+  const keyPart = googleKey ? `&key=${encodeURIComponent(googleKey)}` : '';
   const url = `${GOOGLE_BOOKS}?q=${encodeURIComponent(query)}&maxResults=5&maxAllowedMaturityRating=not-mature${keyPart}`;
   const response = await fetch(url, { signal });
   if (!response.ok) {
@@ -50,11 +50,11 @@ async function googleSearch(query, { signal } = {}) {
 }
 
 async function lookupGoogleBook({ isbn, title, author } = {}, { signal } = {}) {
-  const cleanIsbn = isbn?.replace(/[^0-9Xx]/g, "");
+  const cleanIsbn = isbn?.replace(/[^0-9Xx]/g, '');
   if (cleanIsbn) {
-    const items = await googleSearch(`isbn:${cleanIsbn}`, { signal });
-    if (items.length > 0 && items[0].volumeInfo) {
-      return items[0].volumeInfo;
+    const isbnItems = await googleSearch(`isbn:${cleanIsbn}`, { signal });
+    if (isbnItems.length > 0 && isbnItems[0].volumeInfo) {
+      return isbnItems[0].volumeInfo;
     }
   }
 
@@ -62,14 +62,14 @@ async function lookupGoogleBook({ isbn, title, author } = {}, { signal } = {}) {
 
   const cleanTitle = title.trim();
   const query =
-    author && author !== "Unknown author"
+    author && author !== 'Unknown author'
       ? `intitle:${cleanTitle} inauthor:${author.trim()}`
       : `intitle:${cleanTitle}`;
 
-  const items = await googleSearch(query, { signal });
+  const titleItems = await googleSearch(query, { signal });
   const normalizedTitle = cleanTitle.toLowerCase();
 
-  const match = items.find((item) =>
+  const match = titleItems.find((item) =>
     item.volumeInfo?.title?.toLowerCase().includes(normalizedTitle),
   );
 
@@ -78,16 +78,16 @@ async function lookupGoogleBook({ isbn, title, author } = {}, { signal } = {}) {
 
 export async function getGoogleBookDetails(book, { signal } = {}) {
   const { isbn, title, author } = book ?? {};
-  const cacheKey = `gb:${isbn || `${title ?? ""}|${author ?? ""}`}`;
+  const cacheKey = `gb:${isbn || `${title ?? ''}|${author ?? ''}`}`;
 
   try {
     const raw =
-      typeof sessionStorage !== "undefined"
+      typeof sessionStorage !== 'undefined'
         ? sessionStorage.getItem(cacheKey)
         : null;
     if (raw) {
       const cached = JSON.parse(raw);
-      if (cached && "details" in cached) {
+      if (cached && 'details' in cached) {
         return cached.details;
       }
     }
@@ -98,7 +98,7 @@ export async function getGoogleBookDetails(book, { signal } = {}) {
   const details = await lookupGoogleBook({ isbn, title, author }, { signal });
 
   try {
-    if (typeof sessionStorage !== "undefined") {
+    if (typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem(cacheKey, JSON.stringify({ details }));
     }
   } catch (error) {

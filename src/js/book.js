@@ -1,25 +1,28 @@
-import { coverUrl, getGoogleBookDetails } from "./api.js";
-import { escapeHtml } from "./ui.js";
-import { findBook } from "./storage.js";
-import { toggleFavourite, addToReadingList } from "./reading-list.js";
+import { coverUrl, getGoogleBookDetails } from './api.js';
+import { escapeHtml } from './ui.js';
+import { findBook } from './storage.js';
+import { toggleFavourite, addToReadingList } from './reading-list.js';
+import { loadHeaderFooter } from './utils.js';
+
+loadHeaderFooter();
 
 const params = new URLSearchParams(window.location.search);
-const container = document.querySelector("#book-details");
+const container = document.querySelector('#book-details');
 
 const book = {
-  id: params.get("id"),
-  source: "openlibrary",
-  title: params.get("title") || "Unknown title",
-  author: params.get("author") || "Unknown author",
-  coverId: params.get("cover") || null,
-  year: params.get("year") || "",
-  isbn: params.get("isbn") || "",
+  id: params.get('id'),
+  source: 'openlibrary',
+  title: params.get('title') || 'Unknown title',
+  author: params.get('author') || 'Unknown author',
+  coverId: params.get('cover') || null,
+  year: params.get('year') || '',
+  isbn: params.get('isbn') || '',
 };
 
 function stripTags(text) {
   return text
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -29,7 +32,7 @@ function renderBasic() {
   const inList = Boolean(saved?.status);
   const title = escapeHtml(book.title);
   const image = book.coverId
-    ? `<img src="${coverUrl(book.coverId, "L")}" alt="Cover of ${title}" />`
+    ? `<img src="${coverUrl(book.coverId, 'L')}" alt="Cover of ${title}" />`
     : '<div class="no-cover">No cover available</div>';
 
   container.innerHTML = `
@@ -37,25 +40,25 @@ function renderBasic() {
     <div class="details-info">
       <h1>${title}</h1>
       <p class="author">by ${escapeHtml(book.author)}</p>
-      <p>First published: ${escapeHtml(book.year || "Unknown")}</p>
+      <p>First published: ${escapeHtml(book.year || 'Unknown')}</p>
       <div id="extra-details"><p role="status">Loading more details...</p></div>
       <div class="details-actions">
-        <button type="button" class="favourite-btn" aria-pressed="${isFavourite}" aria-label="Favourite ${title}">${isFavourite ? "♥" : "♡"}</button>
-        <button type="button" class="add-btn">${inList ? "In My Reading Corner" : "Add to My Reading Corner"}</button>
+        <button type="button" class="favourite-btn" aria-pressed="${isFavourite}" aria-label="Favourite ${title}">${isFavourite ? '♥' : '♡'}</button>
+        <button type="button" class="add-btn">${inList ? 'In My Reading Corner' : 'Add to My Reading Corner'}</button>
       </div>
     </div>`;
 }
 
 function renderExtra(details) {
-  const extra = document.querySelector("#extra-details");
+  const extra = document.querySelector('#extra-details');
   if (!details) {
-    extra.innerHTML = "<p>No extra details are available for this book.</p>";
+    extra.innerHTML = '<p>No extra details are available for this book.</p>';
     return;
   }
 
   const description = details.description
     ? `<p class="description">${escapeHtml(stripTags(details.description))}</p>`
-    : "<p>No description is available for this book.</p>";
+    : '<p>No description is available for this book.</p>';
 
   const facts = [];
   if (details.publisher) {
@@ -66,7 +69,7 @@ function renderExtra(details) {
   }
   if (details.categories) {
     facts.push(
-      `<li>Categories: ${escapeHtml(details.categories.join(", "))}</li>`,
+      `<li>Categories: ${escapeHtml(details.categories.join(', '))}</li>`,
     );
   }
   if (details.averageRating) {
@@ -78,10 +81,10 @@ function renderExtra(details) {
   const preview =
     details.previewLink && /^https?:\/\//.test(details.previewLink)
       ? `<p><a href="${escapeHtml(details.previewLink)}" target="_blank" rel="noopener">Preview this book</a></p>`
-      : "";
+      : '';
 
   extra.innerHTML = `${description}
-    ${facts.length ? `<ul class="facts">${facts.join("")}</ul>` : ""}
+    ${facts.length ? `<ul class="facts">${facts.join('')}</ul>` : ''}
     ${preview}`;
 }
 
@@ -99,24 +102,24 @@ async function init() {
     const details = await getGoogleBookDetails(book);
     renderExtra(details);
   } catch (error) {
-    document.querySelector("#extra-details").innerHTML =
-      "<p>Extra details could not be loaded right now.</p>";
+    document.querySelector('#extra-details').innerHTML =
+      '<p>Extra details could not be loaded right now.</p>';
     console.error(error);
   }
 }
 
-container.addEventListener("click", (event) => {
-  const heart = event.target.closest(".favourite-btn");
+container.addEventListener('click', (event) => {
+  const heart = event.target.closest('.favourite-btn');
   if (heart) {
     const isFavourite = toggleFavourite(book);
-    heart.textContent = isFavourite ? "♥" : "♡";
-    heart.setAttribute("aria-pressed", String(isFavourite));
+    heart.textContent = isFavourite ? '♥' : '♡';
+    heart.setAttribute('aria-pressed', String(isFavourite));
   }
 
-  const addButton = event.target.closest(".add-btn");
+  const addButton = event.target.closest('.add-btn');
   if (addButton) {
     addToReadingList(book);
-    addButton.textContent = "In My Reading Corner";
+    addButton.textContent = 'In My Reading Corner';
   }
 });
 

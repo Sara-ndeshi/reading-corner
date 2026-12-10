@@ -1,9 +1,9 @@
-import { findBook, upsertBook, removeBook } from "./storage.js";
+import { findBook, upsertBook, removeBook } from './storage.js';
 
 export const STATUSES = {
-  want: "Want to Read",
-  reading: "Currently Reading",
-  completed: "Completed",
+  want: 'Want to Read',
+  reading: 'Currently Reading',
+  completed: 'Completed',
 };
 
 export function toggleFavourite(book) {
@@ -17,7 +17,7 @@ export function toggleFavourite(book) {
   return favourite;
 }
 
-export function addToReadingList(book, status = "want") {
+export function addToReadingList(book, status = 'want') {
   const existing = findBook(book.id, book.source);
   upsertBook({ ...book, status: existing?.status || status });
 }
@@ -33,7 +33,7 @@ export function removeFromReadingList(id, source) {
   const existing = findBook(id, source);
   if (!existing) return;
   if (existing.favourite) {
-    upsertBook({ ...existing, status: "" });
+    upsertBook({ ...existing, status: '' });
   } else {
     removeBook(id, source);
   }

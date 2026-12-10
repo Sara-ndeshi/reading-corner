@@ -1,4 +1,4 @@
-const KEY = "readingCorner";
+const KEY = 'readingCorner';
 
 export function getBooks() {
   try {
@@ -12,7 +12,7 @@ function saveBooks(books) {
   localStorage.setItem(KEY, JSON.stringify(books));
 }
 
-export function findBook(id, source = "openlibrary") {
+export function findBook(id, source = 'openlibrary') {
   return getBooks().find((book) => book.id === id && book.source === source);
 }
 

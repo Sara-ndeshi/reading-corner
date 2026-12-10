@@ -11,17 +11,15 @@
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/src/css/styles.css" />
     <script type="module" src="/src/js/main.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap"
+       rel="stylesheet"
+    />
   </head>
   <body>
-    <header class="site-header">
-      <a class="logo" href="/index.html">Reading Corner</a>
-      <nav aria-label="Main">
-        <a href="/index.html">Home</a>
-        <a href="#categories">Browse Categories</a>
-        <a href="/my-reading-corner.html">My Reading Corner</a>
-      </nav>
-    </header>
-
+    <header class="site-header" id="main-header"></header>
     <main>
       <section class="hero">
         <h1>Find your next favourite book</h1>
@@ -37,7 +35,6 @@
           />
           <button type="submit">Search</button>
         </form>
-        <button type="button" id="surprise-btn">Surprise Me</button>
       </section>
 
       <section id="categories" aria-labelledby="categories-heading">
@@ -49,9 +46,17 @@
         <h2 id="results-heading">Featured books</h2>
         <p id="status" role="status"></p>
         <ul id="book-list" class="book-list"></ul>
+        <button type="button" id="view-more" class="view-more" hidden>View more</button>
+      </section>
+      <section class="surprise" aria-labelledby="surprise-heading">
+        <h2 id="surprise-heading">Surprise me</h2>
+        <div class="surprise-box">
+          <p>Not sure what to read? Discover a random book.</p>
+          <button type="button" id="surprise-btn">Surprise Me</button>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">Reading Corner &copy; 2026</footer>
+    <footer class="site-footer" id="main-footer"></footer>
   </body>
 </html>

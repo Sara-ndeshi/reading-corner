@@ -1,18 +1,21 @@
-import { getBooks, findBook } from "./storage.js";
+import { getBooks, findBook } from './storage.js';
 import {
   STATUSES,
   setStatus,
   removeFromReadingList,
   toggleFavourite,
-} from "./reading-list.js";
-import { coverUrl } from "./api.js";
-import { escapeHtml, bookDetailsUrl } from "./ui.js";
+} from './reading-list.js';
+import { coverUrl } from './api.js';
+import { escapeHtml, bookDetailsUrl } from './ui.js';
+import { loadHeaderFooter } from './utils.js';
 
-const container = document.querySelector("#reading-sections");
+loadHeaderFooter();
+
+const container = document.querySelector('#reading-sections');
 
 function coverTemplate(book) {
   return book.coverId
-    ? `<img src="${coverUrl(book.coverId, "S")}" alt="Cover of ${escapeHtml(book.title)}" />`
+    ? `<img src="${coverUrl(book.coverId, 'S')}" alt="Cover of ${escapeHtml(book.title)}" />`
     : '<div class="no-cover small">No cover</div>';
 }
 
@@ -20,9 +23,9 @@ function savedBookTemplate(book) {
   const options = Object.entries(STATUSES)
     .map(
       ([value, label]) =>
-        `<option value="${value}" ${book.status === value ? "selected" : ""}>${label}</option>`,
+        `<option value="${value}" ${book.status === value ? 'selected' : ''}>${label}</option>`,
     )
-    .join("");
+    .join('');
 
   return `<li class="saved-book" data-book-id="${escapeHtml(book.id)}" data-source="${escapeHtml(book.source)}">
     ${coverTemplate(book)}
@@ -48,7 +51,7 @@ function favouriteTemplate(book) {
 
 function sectionTemplate(title, items, emptyMessage) {
   const content = items.length
-    ? `<ul class="saved-list">${items.join("")}</ul>`
+    ? `<ul class="saved-list">${items.join('')}</ul>`
     : `<p class="empty">${emptyMessage}</p>`;
   return `<section class="shelf"><h2>${title}</h2>${content}</section>`;
 }
@@ -59,37 +62,37 @@ function render() {
     sectionTemplate(
       label,
       books.filter((b) => b.status === status).map(savedBookTemplate),
-      "No books here yet.",
+      'No books here yet.',
     ),
   );
   sections.push(
     sectionTemplate(
-      "Favourites",
+      'Favourites',
       books.filter((b) => b.favourite).map(favouriteTemplate),
-      "No favourites yet.",
+      'No favourites yet.',
     ),
   );
-  container.innerHTML = sections.join("");
+  container.innerHTML = sections.join('');
 }
 
-container.addEventListener("change", (event) => {
-  if (event.target.classList.contains("status-select")) {
-    const item = event.target.closest(".saved-book");
+container.addEventListener('change', (event) => {
+  if (event.target.classList.contains('status-select')) {
+    const item = event.target.closest('.saved-book');
     setStatus(item.dataset.bookId, item.dataset.source, event.target.value);
     render();
   }
 });
 
-container.addEventListener("click", (event) => {
-  const item = event.target.closest(".saved-book");
+container.addEventListener('click', (event) => {
+  const item = event.target.closest('.saved-book');
   if (!item) return;
   const { bookId, source } = item.dataset;
 
-  if (event.target.closest(".remove-btn")) {
+  if (event.target.closest('.remove-btn')) {
     removeFromReadingList(bookId, source);
     render();
   }
-  if (event.target.closest(".unfavourite-btn")) {
+  if (event.target.closest('.unfavourite-btn')) {
     toggleFavourite(findBook(bookId, source));
     render();
   }
