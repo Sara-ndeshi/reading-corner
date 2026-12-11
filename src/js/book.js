@@ -1,4 +1,4 @@
-import { coverUrl, getGoogleBookDetails } from './api.js';
+import { coverUrl, getBookDetails } from './api.js';
 import { escapeHtml } from './ui.js';
 import { findBook } from './storage.js';
 import { toggleFavourite, addToReadingList } from './reading-list.js';
@@ -57,8 +57,8 @@ function renderExtra(details) {
   }
 
   const description = details.description
-    ? `<p class="description">${escapeHtml(stripTags(details.description))}</p>`
-    : '<p>No description is available for this book.</p>';
+    ? `<h2 class="about-heading">About this book</h2><p class="description">${escapeHtml(stripTags(details.description))}</p>`
+    : '<h2 class="about-heading">About this book</h2><p>No description is available for this book.</p>';
 
   const facts = [];
   if (details.publisher) {
@@ -78,14 +78,22 @@ function renderExtra(details) {
     );
   }
 
+  const linkText =
+    details.source === 'Wikipedia'
+      ? 'Read more on Wikipedia'
+      : 'Preview this book';
   const preview =
     details.previewLink && /^https?:\/\//.test(details.previewLink)
-      ? `<p><a href="${escapeHtml(details.previewLink)}" target="_blank" rel="noopener">Preview this book</a></p>`
+      ? `<p><a href="${escapeHtml(details.previewLink)}" target="_blank" rel="noopener">${linkText}</a></p>`
       : '';
+
+  const source = details.source
+    ? `<p class="source">Source: ${escapeHtml(details.source)}</p>`
+    : '';
 
   extra.innerHTML = `${description}
     ${facts.length ? `<ul class="facts">${facts.join('')}</ul>` : ''}
-    ${preview}`;
+    ${preview}${source}`;
 }
 
 async function init() {
@@ -99,7 +107,7 @@ async function init() {
   renderBasic();
 
   try {
-    const details = await getGoogleBookDetails(book);
+    const details = await getBookDetails(book);
     renderExtra(details);
   } catch (error) {
     document.querySelector('#extra-details').innerHTML =

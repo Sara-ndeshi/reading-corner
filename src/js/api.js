@@ -111,3 +111,55 @@ export async function getGoogleBookDetails(book, { signal } = {}) {
 
   return details;
 }
+
+const WIKIPEDIA = 'https://en.wikipedia.org/api/rest_v1/page/summary';
+
+async function fetchWikipediaSummary(pageTitle, author, { signal } = {}) {
+  const url = `${WIKIPEDIA}/${encodeURIComponent(pageTitle.replace(/ /g, '_'))}`;
+  const response = await fetch(url, { signal });
+  if (!response.ok) return null;
+
+  const data = await response.json();
+  if (data.type !== 'standard' || !data.extract) return null;
+
+  // check the author's surname appears, so we don't show the wrong page
+  const surname = author?.split(' ').pop()?.toLowerCase();
+  const isRightBook =
+    !surname ||
+    surname === 'unknown' ||
+    data.extract.toLowerCase().includes(surname);
+  return isRightBook ? data : null;
+}
+
+export async function getWikipediaDetails(
+  { title, author } = {},
+  { signal } = {},
+) {
+  if (!title?.trim()) return null;
+  const clean = title.trim();
+
+  const page =
+    (await fetchWikipediaSummary(`${clean} (novel)`, author, { signal })) ??
+    (await fetchWikipediaSummary(`${clean} (book)`, author, { signal })) ??
+    (await fetchWikipediaSummary(clean, author, { signal }));
+
+  if (!page) return null;
+  return {
+    description: page.extract,
+    previewLink: page.content_urls?.desktop?.page ?? '',
+    source: 'Wikipedia',
+  };
+}
+
+export async function getBookDetails(book, { signal } = {}) {
+  let google = null;
+  try {
+    google = await getGoogleBookDetails(book, { signal });
+  } catch (error) {
+    // Google Books failed, so Wikipedia will be used instead
+  }
+  if (google?.description) return google;
+
+  const wiki = await getWikipediaDetails(book, { signal });
+  return wiki ? { ...google, ...wiki } : google;
+}
